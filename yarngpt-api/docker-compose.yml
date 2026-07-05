@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  yarngpt-api:
+    build:
+      context: ..          # repo root — Dockerfile needs both yarngpt/ and yarngpt-api/
+      dockerfile: yarngpt-api/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount pre-downloaded WavTokenizer weights so they survive image rebuilds.
+      # Run `python download_weights.py` once on the host to populate ./models/
+      - ./models:/models:ro
+    environment:
+      HF_MODEL_ID: "saheedniyi/YarnGPT2"
+      WAV_MODEL_PATH: "/models/wavtokenizer_large_speech_320_24k.ckpt"
+      WAV_CONFIG_PATH: "/models/wavtokenizer_mediumdata_frame75_3s_nq1_code4096_dim512_kmeans200_attn.yaml"
+      API_KEY: "${API_KEY:-}"          # set in .env or shell; leave empty to disable auth
+      MAX_TEXT_LENGTH: "1000"
+      MAX_COMPLETED_JOBS: "200"
+    restart: unless-stopped
+    # Uncomment the block below to enable GPU support (requires nvidia-container-toolkit)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]

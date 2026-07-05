@@ -1,0 +1,11 @@
+torch
+torchaudio
+inflect
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+transformers
+outetts
+uroman
+numpy
