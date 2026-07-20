@@ -1,17 +1,18 @@
 from typing import Literal
 from pydantic import BaseModel, Field
+from app.config import settings
 
 
 class TTSRequest(BaseModel):
-    text: str = Field(..., min_length=1, max_length=1000)
+    text: str = Field(..., min_length=1, max_length=settings.max_text_length)
     lang: Literal["english", "yoruba", "hausa", "igbo"] = "english"
     speaker: str | None = Field(
         None,
         description="Speaker name. Leave null for a random voice matching the language.",
     )
-    temperature: float = Field(0.1, ge=0.0, le=1.0)
-    repetition_penalty: float = Field(1.1, ge=1.0, le=2.0)
-    max_length: int = Field(4000, ge=100, le=8000)
+    temperature: float = Field(settings.default_temperature, ge=0.0, le=1.0)
+    repetition_penalty: float = Field(settings.default_repetition_penalty, ge=1.0, le=2.0)
+    max_length: int = Field(settings.default_max_length, ge=100, le=8000)
 
 
 class JobSubmittedResponse(BaseModel):

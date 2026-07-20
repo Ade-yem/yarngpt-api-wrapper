@@ -1,8 +1,8 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app import model as model_module
@@ -39,17 +39,15 @@ app = FastAPI(
 
 
 # ---------------------------------------------------------------------------
-# Optional API key middleware
+# CORS Configuration
 # ---------------------------------------------------------------------------
-@app.middleware("http")
-async def api_key_guard(request: Request, call_next):
-    if settings.api_key:
-        # Always allow health check without auth
-        if request.url.path != "/v1/health":
-            auth = request.headers.get("Authorization", "")
-            if auth != f"Bearer {settings.api_key}":
-                return JSONResponse(status_code=401, content={"detail": "Unauthorized"})
-    return await call_next(request)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 # ---------------------------------------------------------------------------

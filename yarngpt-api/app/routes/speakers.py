@@ -1,7 +1,8 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from app.schemas import SpeakersResponse, HealthResponse
 from app import model as model_module
 from app import worker
+from app.auth import verify_api_key
 
 router = APIRouter(prefix="/v1")
 
@@ -16,7 +17,7 @@ SPEAKERS = SpeakersResponse(
 )
 
 
-@router.get("/speakers", response_model=SpeakersResponse)
+@router.get("/speakers", response_model=SpeakersResponse, dependencies=[Depends(verify_api_key)])
 async def list_speakers():
     return SPEAKERS
 

@@ -12,18 +12,18 @@ class Settings(BaseSettings):
     wav_config_path: str = Field(..., alias="WAV_CONFIG_PATH")
 
     # Input guard
-    max_text_length: int = Field(1000, alias="MAX_TEXT_LENGTH")
+    max_text_length: int = Field(1000, alias="MAX_TEXT_LENGTH") # 10000 is the default
 
     # Generation defaults (clients can override per-request)
-    default_temperature: float = Field(0.1, alias="DEFAULT_TEMPERATURE")
-    default_repetition_penalty: float = Field(1.1, alias="DEFAULT_REPETITION_PENALTY")
-    default_max_length: int = Field(4000, alias="DEFAULT_MAX_LENGTH")
+    default_temperature: float = Field(0.1, alias="DEFAULT_TEMPERATURE") #1.1
+    default_repetition_penalty: float = Field(1.1, alias="DEFAULT_REPETITION_PENALTY") # 1.1
+    default_max_length: int = Field(4000, alias="DEFAULT_MAX_LENGTH") # 4000
 
     # Optional bearer token auth — leave empty to disable
     api_key: str | None = Field(None, alias="API_KEY")
 
     # How many completed jobs to keep in memory before oldest are evicted
-    max_completed_jobs: int = Field(200, alias="MAX_COMPLETED_JOBS")
+    max_completed_jobs: int = Field(200, alias="MAX_COMPLETED_JOBS") # 200
 
 
 settings = Settings()

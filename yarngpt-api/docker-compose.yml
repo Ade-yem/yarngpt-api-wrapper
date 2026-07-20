@@ -11,6 +11,7 @@ services:
       # Mount pre-downloaded WavTokenizer weights so they survive image rebuilds.
       # Run `python download_weights.py` once on the host to populate ./models/
       - ./models:/models:ro
+      - hf_cache:/root/.cache/huggingface
     environment:
       HF_MODEL_ID: "saheedniyi/YarnGPT2"
       WAV_MODEL_PATH: "/models/wavtokenizer_large_speech_320_24k.ckpt"
@@ -27,3 +28,7 @@ services:
     #         - driver: nvidia
     #           count: 1
     #           capabilities: [gpu]
+
+volumes:
+  models:
+  hf_cache:

@@ -1,14 +1,15 @@
 import uuid
 import logging
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Depends
 from fastapi.responses import Response
 
 from app.schemas import TTSRequest, JobSubmittedResponse, JobStatusResponse
 from app.store import job_store
 from app import worker
+from app.auth import verify_api_key
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/v1")
+router = APIRouter(prefix="/v1", dependencies=[Depends(verify_api_key)])
 
 MAX_QUEUE_DEPTH = 50
 

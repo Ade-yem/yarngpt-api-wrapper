@@ -1,4 +1,5 @@
 import os
+import threading
 import re
 import json
 import torch
@@ -14,12 +15,21 @@ from outetts.wav_tokenizer.encoder.utils import convert_audio
 class AudioTokenizer:
 
     def __init__(self,tokenizer_path,wav_tokenizer_model_path,wav_tokenizer_config_path,):
+        self._thread_local = threading.local()
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.text_prompt = "{bos}\n{text_start}{words}{text_end}\n{audio_start}\n"
         self.tokenizer = AutoTokenizer.from_pretrained(tokenizer_path)
         self.bos = "<|im_start|>"
         self.eos = "<|im_end|>"
         self.input_length=0
+
+    @property
+    def input_length(self) -> int:
+        return getattr(self._thread_local, "input_length", 0)
+
+    @input_length.setter
+    def input_length(self, value: int) -> None:
+        self._thread_local.input_length = value
         self.special_tokens = {
             "audio_code": "<|{}|>",
             "text_start": "<|text_start|>",
@@ -141,7 +151,7 @@ class AudioTokenizerForLocal(AudioTokenizer):
         self.uroman = ur.Uroman()
         self.DEFAULT_SPEAKERS_DIR = os.path.join(self.BASE_DIR, "default_speakers_local")
         self.speakers = [
-            "hausa_male1", "hausa_male2","yoruba_male1", "yoruba_male2","igbo_male2" #"igbo_male1", "igbo_male2",
+            "hausa_male1", "hausa_male2","yoruba_male1", "yoruba_male2","igbo_male2", #"igbo_male1", "igbo_male2",
             "hausa_female1", "hausa_female2", "igbo_female1", "igbo_female2", "yoruba_female1", "yoruba_female2"
         ]
         
@@ -209,7 +219,7 @@ class AudioTokenizerV2(AudioTokenizer):
         self.DEFAULT_SPEAKERS_DIR_LOCAL = os.path.join(self.BASE_DIR, "default_speakers_local")
         self.DEFAULT_SPEAKERS_ENG = os.path.join(self.BASE_DIR, "default_speakers")
         self.speakers_local = [
-            "hausa_male1", "hausa_male2","yoruba_male1", "yoruba_male2","igbo_male2" #"igbo_male1", "igbo_male2",
+            "hausa_male1", "hausa_male2","yoruba_male1", "yoruba_male2","igbo_male2", #"igbo_male1", "igbo_male2",
             "hausa_female1", "hausa_female2", "igbo_female1", "igbo_female2", "yoruba_female1", "yoruba_female2"
         ]
         self.speakers_eng = ["idera","emma","onye","jude","osagie","tayo","zainab","joke","regina","remi","umar","chinenye","saheed"]
@@ -273,7 +283,7 @@ class AudioTokenizerV2(AudioTokenizer):
         prompt += self.create_audio_prompt(speaker["words"])
 
         return prompt
-    def replace_tokens(text):
+    def replace_tokens(self, text):
       for pair in self.changed_tokens:
         text=text.replace(pair[0],pair[-1])
       return text 

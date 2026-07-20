@@ -4,6 +4,8 @@ from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Literal
 
+from app.config import settings
+
 
 JobStatus = Literal["queued", "processing", "completed", "failed"]
 
@@ -49,7 +51,11 @@ class JobStore:
     def pop_audio(self, job_id: str) -> bytes | None:
         with self._lock:
             job = self._jobs.get(job_id)
-            return job.audio if job else None
+            if job and job.audio is not None:
+                audio = job.audio
+                job.audio = None  # Free up RAM immediately after retrieval
+                return audio
+            return None
 
     def queue_depth(self) -> int:
         with self._lock:
@@ -76,4 +82,4 @@ class JobStore:
 
 
 # Module-level singleton — shared between routes and worker
-job_store = JobStore()
+job_store = JobStore(max_completed=settings.max_completed_jobs)
